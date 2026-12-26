@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>One Thing Now</title>
+  <meta name="description" content="Dump your tasks, shrink each into one small step, pick your energy, and focus on one thing with a timer." />
+  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141716" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="One Thing" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-tab="studies">
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">One Thing Now</h1>
+          <p class="brand-subtitle" id="header-subtitle">Studies · saved on this device</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="icon-btn"
+          id="mute-btn"
+          aria-label="Mute timer sound"
+          aria-pressed="false"
+          title="Sound on"
+        >
+          <svg class="icon" id="mute-icon-on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+            <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+          </svg>
+          <svg class="icon" id="mute-icon-off" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+            <path d="m16 9 6 6" />
+            <path d="m22 9-6 6" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="settings-btn"
+          aria-label="Open settings and backup"
+          title="Settings &amp; backup"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Storage Warning (hidden unless blocked) -->
+    <div class="inline-banner" id="storage-warning" role="alert" hidden>
+      Saving is blocked in this browser window. Your tasks may disappear when you close it.
+    </div>
+
+    <!-- Step Navigation (per active tab) -->
+    <nav class="step-nav" aria-label="Task steps">
+      <button type="button" class="step-pill" data-view="dump" id="step-btn-dump">
+        <span>Dump</span>
+        <span class="step-count" id="count-dump" hidden>0</span>
+      </button>
+      <button type="button" class="step-pill" data-view="shrink" id="step-btn-shrink">
+        <span>Shrink</span>
+        <span class="step-count" id="count-shrink" hidden>0</span>
+      </button>
+      <button type="button" class="step-pill" data-view="now" id="step-btn-now">
+        <span>Now</span>
+        <span class="step-count" id="count-now" hidden>0</span>
+      </button>
+      <button type="button" class="step-pill" data-view="done" id="step-btn-done">
+        <span>Done</span>
+        <span class="step-count" id="count-done" hidden>0</span>
+      </button>
+    </nav>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content" id="main-content">
+      <!-- 1. DUMP VIEW -->
+      <section class="view-panel" id="view-dump" aria-labelledby="dump-heading" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="section-title" id="dump-heading">Dump everything here</h2>
+            <p class="section-hint" id="dump-hint">Write one task per line. Don't worry about size yet.</p>
+          </div>
+
+          <label class="sr-only" for="dump-input">Tasks to dump</label>
+          <textarea
+            id="dump-input"
+            class="textarea"
+            rows="4"
+            placeholder="Finish math homework&#10;Read history chapter 4&#10;Make quiz notes"
+          ></textarea>
+
+          <div class="row-actions">
+            <button type="button" class="btn btn-primary" id="dump-add-btn">Add tasks</button>
+            <button type="button" class="btn btn-ghost" id="dump-sample-btn" hidden>Try 2 examples</button>
+          </div>
+        </div>
+
+        <div class="card" id="dump-waiting-card" hidden>
+          <div class="card-head-inline">
+            <div>
+              <h3 class="subsection-title">Waiting to shrink</h3>
+              <p class="section-hint" id="dump-waiting-hint">Turn each into one small step.</p>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" id="dump-go-shrink-btn">Shrink &rarr;</button>
+          </div>
+          <ul class="task-list" id="dump-list"></ul>
+        </div>
+
+        <details class="card disclosure" id="dump-ready-details" hidden>
+          <summary class="disclosure-summary">
+            <span id="dump-ready-summary">Ready tasks (0)</span>
+            <span class="chevron" aria-hidden="true">&#9662;</span>
+          </summary>
+          <ul class="task-list task-list-spaced" id="ready-list"></ul>
+        </details>
+      </section>
+
+      <!-- 2. SHRINK VIEW -->
+      <section class="view-panel" id="view-shrink" aria-labelledby="shrink-heading" hidden>
+        <div class="card" id="shrink-editor-card" hidden>
+          <div class="shrink-top">
+            <span class="badge" id="shrink-progress-label">1 left to shrink</span>
+            <button type="button" class="text-btn" id="shrink-cancel-edit-btn" hidden>Cancel edit</button>
+          </div>
+
+          <div class="original-box">
+            <p class="micro-label">Big task</p>
+            <p class="original-task" id="shrink-original-text"></p>
+          </div>
+
+          <h2 class="section-title" id="shrink-heading">Make it small</h2>
+          <p class="section-hint">Pick a starter below or write one tiny first step you can start right now.</p>
+
+          <div class="chips" id="shrink-chips" aria-label="Small step ideas"></div>
+
+          <label class="field-label" for="shrink-step-input">Your small step</label>
+          <input
+            id="shrink-step-input"
+            type="text"
+            class="text-input"
+            maxlength="140"
+            placeholder="Example: Read just 2 pages"
+          />
+          <p class="soft-tip" id="shrink-size-tip" hidden>
+            Still feels big? What is the very first 5-minute piece you could do?
+          </p>
+
+          <div class="field-group">
+            <span class="field-label">Energy needed</span>
+            <div class="choice-row" role="radiogroup" aria-label="Energy needed for this step" id="shrink-energy-group">
+              <button type="button" class="choice-pill energy-low" data-energy="low" role="radio" aria-checked="false">
+                <span class="choice-main">Low</span>
+                <span class="choice-sub">Tired</span>
+              </button>
+              <button type="button" class="choice-pill energy-medium" data-energy="medium" role="radio" aria-checked="true">
+                <span class="choice-main">Medium</span>
+                <span class="choice-sub">Okay</span>
+              </button>
+              <button type="button" class="choice-pill energy-high" data-energy="high" role="radio" aria-checked="false">
+                <span class="choice-main">High</span>
+                <span class="choice-sub">Ready</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Timer length</span>
+            <div class="choice-row" role="radiogroup" aria-label="Timer length" id="shrink-timer-group">
+              <button type="button" class="choice-pill" data-minutes="5" role="radio" aria-checked="false">
+                <span class="choice-main">5 min</span>
+              </button>
+              <button type="button" class="choice-pill" data-minutes="10" role="radio" aria-checked="true">
+                <span class="choice-main">10 min</span>
+              </button>
+              <button type="button" class="choice-pill" data-minutes="25" role="radio" aria-checked="false">
+                <span class="choice-main">25 min</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="stack-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="shrink-save-btn">Save small step</button>
+            <div class="row-actions row-actions-even">
+              <button type="button" class="btn btn-ghost" id="shrink-next-btn" hidden>Later</button>
+              <button type="button" class="btn btn-ghost btn-danger-text" id="shrink-delete-btn">Remove task</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card empty-card" id="shrink-empty-card" hidden>
+          <div class="empty-ring" aria-hidden="true"></div>
+          <h2 class="section-title" id="shrink-empty-title">All tasks are shrunk</h2>
+          <p class="section-hint" id="shrink-empty-hint">Pick your energy and focus on one thing.</p>
+          <div class="row-actions row-actions-center">
+            <button type="button" class="btn btn-primary" id="shrink-empty-cta">Go to Now &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. NOW (ONE THING) VIEW -->
+      <section class="view-panel" id="view-now" aria-labelledby="now-energy-label">
+        <div class="energy-picker-card">
+          <p class="micro-label" id="now-energy-label">How is your energy right now?</p>
+          <div class="choice-row" role="radiogroup" aria-label="Your energy right now" id="now-energy-group">
+            <button type="button" class="choice-pill energy-low" data-energy="low" role="radio" aria-checked="false">
+              <span class="choice-main">Low</span>
+              <span class="choice-sub">Tired</span>
+            </button>
+            <button type="button" class="choice-pill energy-medium" data-energy="medium" role="radio" aria-checked="true">
+              <span class="choice-main">Medium</span>
+              <span class="choice-sub">Okay</span>
+            </button>
+            <button type="button" class="choice-pill energy-high" data-energy="high" role="radio" aria-checked="false">
+              <span class="choice-main">High</span>
+              <span class="choice-sub">Ready</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Single Task Card -->
+        <div class="card focus-card" id="now-task-card" hidden>
+          <p class="fallback-note" id="now-fallback-note" hidden></p>
+
+          <div class="focus-task-block">
+            <p class="micro-label" id="now-task-meta">One small step</p>
+            <h2 class="focus-step" id="now-step-text"></h2>
+            <p class="focus-original" id="now-original-text" hidden></p>
+          </div>
+
+          <!-- Timer Length Picker (5 / 10 / 25 min, default 10) -->
+          <div class="timer-presets" role="radiogroup" aria-label="Timer minutes" id="now-timer-presets">
+            <button type="button" class="preset-pill" data-minutes="5" role="radio" aria-checked="false">5 min</button>
+            <button type="button" class="preset-pill" data-minutes="10" role="radio" aria-checked="true">10 min</button>
+            <button type="button" class="preset-pill" data-minutes="25" role="radio" aria-checked="false">25 min</button>
+          </div>
+
+          <!-- Circular Timer -->
+          <div class="timer-ring-wrap" id="timer-ring-wrap">
+            <svg class="timer-ring" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="timer-ring-track" cx="110" cy="110" r="96" />
+              <circle class="timer-ring-progress" id="timer-ring-progress" cx="110" cy="110" r="96" />
+            </svg>
+            <div class="timer-center">
+              <div class="timer-display" id="timer-display" aria-live="off">10:00</div>
+              <p class="timer-status" id="timer-status">Ready when you are</p>
+            </div>
+          </div>
+
+          <!-- Timer Controls -->
+          <div class="timer-controls">
+            <button type="button" class="btn btn-soft" id="timer-start-btn">Start timer</button>
+            <button type="button" class="btn btn-ghost" id="timer-reset-btn">Reset</button>
+            <button type="button" class="btn btn-ghost" id="timer-plus5-btn" hidden>+5 min</button>
+          </div>
+
+          <hr class="divider" />
+
+          <!-- Primary Decision Buttons -->
+          <div class="focus-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="now-done-btn">Done</button>
+            <div class="row-actions row-actions-even">
+              <button type="button" class="btn btn-secondary" id="now-skip-btn">Skip</button>
+              <button type="button" class="btn btn-ghost" id="now-reshrink-btn">Shrink smaller</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calm Empty / Energy Gap Card -->
+        <div class="card empty-card" id="now-empty-card" hidden>
+          <div class="empty-ring" aria-hidden="true"></div>
+          <h2 class="section-title" id="now-empty-title">Nothing here yet</h2>
+          <p class="section-hint" id="now-empty-hint"></p>
+          <div class="row-actions row-actions-center">
+            <button type="button" class="btn btn-primary" id="now-empty-primary-btn">Add tasks</button>
+            <button type="button" class="btn btn-secondary" id="now-empty-secondary-btn" hidden></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. DONE VIEW -->
+      <section class="view-panel" id="view-done" aria-labelledby="done-heading" hidden>
+        <div class="card">
+          <div class="card-head-inline">
+            <div>
+              <h2 class="section-title" id="done-heading">Done today</h2>
+              <p class="section-hint" id="done-count-text">No tasks finished today yet.</p>
+            </div>
+          </div>
+
+          <ul class="task-list" id="done-list"></ul>
+
+          <div class="empty-inline" id="done-empty">
+            <p class="section-hint">Finish one small step and it will show up here. No streaks, no pressure.</p>
+            <button type="button" class="btn btn-soft btn-sm" id="done-go-now-btn">Back to Now</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar (Studies & Workout) -->
+    <nav class="bottom-tabs" aria-label="Areas">
+      <button type="button" class="tab-btn" data-tab="studies" id="tab-btn-studies" aria-current="page">
+        <span class="tab-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+          </svg>
+          <span class="running-dot" id="running-dot-studies" aria-hidden="true" hidden></span>
+        </span>
+        <span class="tab-label">Studies</span>
+      </button>
+
+      <button type="button" class="tab-btn" data-tab="workout" id="tab-btn-workout">
+        <span class="tab-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.5 6.5v11" />
+            <path d="M17.5 6.5v11" />
+            <path d="M3 9v6" />
+            <path d="M21 9v6" />
+            <path d="M6.5 12h11" />
+          </svg>
+          <span class="running-dot" id="running-dot-workout" aria-hidden="true" hidden></span>
+        </span>
+        <span class="tab-label">Workout</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Undo / Feedback Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-text" id="toast-text"></span>
+    <button type="button" class="toast-btn" id="toast-undo-btn" hidden>Undo</button>
+  </div>
+
+  <!-- Settings & Backup Sheet -->
+  <div class="modal-backdrop" id="settings-modal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-head">
+        <h2 class="section-title" id="settings-title">Settings &amp; backup</h2>
+        <button type="button" class="icon-btn" id="settings-close-btn" aria-label="Close settings">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="settings-section">
+          <h3 class="subsection-title">Timer finish alert</h3>
+          <label class="toggle-row">
+            <span>Gentle chime sound</span>
+            <input type="checkbox" id="toggle-sound" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Phone vibration</span>
+            <input type="checkbox" id="toggle-vibrate" checked />
+          </label>
+          <button type="button" class="btn btn-soft btn-sm" id="test-alert-btn">Test chime</button>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="subsection-title">Backup on your device</h3>
+          <p class="section-hint">All tasks stay only on this device. Save a backup file if you want to move them to another phone.</p>
+          <div class="row-actions row-actions-even">
+            <button type="button" class="btn btn-secondary" id="export-btn">Export backup</button>
+            <button type="button" class="btn btn-secondary" id="import-btn">Import backup</button>
+          </div>
+          <input type="file" id="import-file-input" accept="application/json,.json" hidden />
+
+          <div class="import-confirm" id="import-confirm-box" hidden>
+            <p class="section-hint" id="import-confirm-text"></p>
+            <div class="row-actions row-actions-even">
+              <button type="button" class="btn btn-primary btn-sm" id="import-merge-btn">Merge</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="import-replace-btn">Replace all</button>
+            </div>
+            <button type="button" class="text-btn" id="import-cancel-btn">Cancel</button>
+          </div>
+          <p class="soft-tip" id="backup-status" hidden></p>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="subsection-title">Put it on your home screen</h3>
+          <p class="section-hint">
+            <strong>iPhone (Safari):</strong> Tap Share, then <em>Add to Home Screen</em>.<br />
+            <strong>Android (Chrome):</strong> Tap the 3 dots, then <em>Add to Home screen</em> or <em>Install app</em>.
+          </p>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="subsection-title">Clean up</h3>
+          <div class="stack-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="clear-old-done-btn" hidden>Clear done tasks from past days</button>
+            <button type="button" class="btn btn-ghost btn-danger-text btn-sm" id="reset-all-btn">Reset all data</button>
+            <div class="row-actions row-actions-even" id="reset-confirm-row" hidden>
+              <button type="button" class="btn btn-danger btn-sm" id="reset-confirm-btn">Erase everything</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="reset-cancel-btn">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="footer-note">
+          Auto theme follows your phone's light or dark setting. No login, no streaks, no paid services.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
